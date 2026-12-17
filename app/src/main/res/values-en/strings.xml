@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atomic Timer</string>
+
+    <!-- Navigation -->
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_points">Points</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_no_tasks">No scheduled tasks</string>
+    <string name="calendar_schedule_task">Schedule task</string>
+    <string name="calendar_tasks_count">%d tasks</string>
+    <string name="calendar_select_task">Select task</string>
+    <string name="calendar_select_task_desc">Choose a task to schedule</string>
+    <string name="calendar_cancel">Cancel</string>
+    <string name="calendar_schedule">Schedule</string>
+    <string name="calendar_schedule_time">Task schedule</string>
+    <string name="calendar_start">Start:</string>
+    <string name="calendar_end">End:</string>
+    <string name="calendar_duration">%d minutes</string>
+    <string name="calendar_estimated_points">Estimated points: %d</string>
+    <string name="calendar_end_after_start">End time must be after start</string>
+    <string name="calendar_complete">Complete</string>
+    <string name="calendar_skip">Skip</string>
+    <string name="calendar_delete">Delete</string>
+    <string name="calendar_completed">Completed (+%d pts)</string>
+
+    <!-- Tasks -->
+    <string name="tasks_title">My Tasks</string>
+    <string name="tasks_add_desc">Add task</string>
+    <string name="tasks_loading">Loading...</string>
+    <string name="tasks_no_tasks">No tasks</string>
+    <string name="tasks_no_tasks_desc">Tap + to create your first task</string>
+    <string name="tasks_minutes">%dmin</string>
+    <string name="tasks_points">%dpts</string>
+    <string name="tasks_edit">Edit Task</string>
+    <string name="tasks_new">New Task</string>
+    <string name="tasks_name">Name *</string>
+    <string name="tasks_description">Description</string>
+    <string name="tasks_emoji">Emoji</string>
+    <string name="tasks_color">Color</string>
+    <string name="tasks_category">Category</string>
+    <string name="tasks_pomodoro">Pomodoro</string>
+    <string name="tasks_work_min">Work (min)</string>
+    <string name="tasks_break_min">Break (min)</string>
+    <string name="tasks_points_difficulty">Points and Difficulty</string>
+    <string name="tasks_base_points">Base points</string>
+    <string name="tasks_difficulty">Difficulty: %.1fx</string>
+    <string name="tasks_final_points">Final points: %d</string>
+    <string name="tasks_schedule">Schedule</string>
+    <string name="tasks_schedule_task">Schedule task</string>
+    <string name="tasks_date">Date: %s</string>
+    <string name="tasks_start_time">Start</string>
+    <string name="tasks_end_time">End</string>
+    <string name="tasks_duration">%d minutes</string>
+    <string name="tasks_end_after_start">End must be after start</string>
+    <string name="tasks_saving">Saving...</string>
+    <string name="tasks_create_schedule">Create and Schedule</string>
+    <string name="tasks_save_changes">Save Changes</string>
+    <string name="tasks_create">Create Task</string>
+    <string name="tasks_name_required">Name is required</string>
+
+    <!-- Timer -->
+    <string name="timer_title">Pomodoro</string>
+    <string name="timer_working">Working</string>
+    <string name="timer_break">Break</string>
+    <string name="timer_paused">Paused</string>
+    <string name="timer_completed">Completed!</string>
+    <string name="timer_ready">Ready</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_skip">Skip</string>
+    <string name="timer_pomodoros">Pomodoros</string>
+    <string name="timer_time">Time</string>
+    <string name="timer_points">Points</string>
+    <string name="timer_settings">Settings</string>
+
+    <!-- Points -->
+    <string name="points_title">My Points</string>
+    <string name="points_total">Total points</string>
+    <string name="points_earned">Earned</string>
+    <string name="points_spent">Spent</string>
+    <string name="points_summary">Summary</string>
+    <string name="points_recent">Recent activity</string>
+    <string name="points_no_activity">No activity yet. Complete tasks to earn points!</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_desc">Select app language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_desc">Select app theme</string>
+    <string name="settings_accent_color">Accent Color</string>
+    <string name="settings_accent_color_desc">Select accent color</string>
+    <string name="settings_system">System</string>
+    <string name="settings_light">Light</string>
+    <string name="settings_dark">Dark</string>
+    <string name="settings_system_language">System language</string>
+    <string name="settings_english">English</string>
+    <string name="settings_spanish">Spanish</string>
+
+    <!-- Categories -->
+    <string name="category_study">Study</string>
+    <string name="category_work">Work</string>
+    <string name="category_exercise">Exercise</string>
+    <string name="category_home">Home</string>
+    <string name="category_personal">Personal</string>
+    <string name="category_health">Health</string>
+    <string name="category_other">Other</string>
+
+    <!-- Months -->
+    <string name="month_january">January</string>
+    <string name="month_february">February</string>
+    <string name="month_march">March</string>
+    <string name="month_april">April</string>
+    <string name="month_may">May</string>
+    <string name="month_june">June</string>
+    <string name="month_july">July</string>
+    <string name="month_august">August</string>
+    <string name="month_september">September</string>
+    <string name="month_october">October</string>
+    <string name="month_november">November</string>
+    <string name="month_december">December</string>
+
+    <!-- Days -->
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="day_monday_short">Mo</string>
+    <string name="day_tuesday_short">Tu</string>
+    <string name="day_wednesday_short">We</string>
+    <string name="day_thursday_short">Th</string>
+    <string name="day_friday_short">Fr</string>
+    <string name="day_saturday_short">Sa</string>
+    <string name="day_sunday_short">Su</string>
+
+    <!-- Misc -->
+    <string name="back">Back</string>
+</resources>
