@@ -1,0 +1,26 @@
+// Paleta y métricas globales. Rust escribe dark-mode y accent-index al cargar
+// las preferencias y al cambiarlas.
+export global Theme {
+    in-out property <bool> dark-mode: false;
+    in-out property <int> accent-index: 0;
+
+    out property <color> accent:
+        accent-index == 1 ? #FF6D3A :
+        accent-index == 2 ? #4CAF50 :
+        accent-index == 3 ? #9C27B0 :
+        accent-index == 4 ? #F44336 :
+        accent-index == 5 ? #009688 :
+        accent-index == 6 ? #E91E63 :
+        accent-index == 7 ? #FFC107 : #2196F3;
+
+    out property <color> background: dark-mode ? #121212 : #F4F5F7;
+    out property <color> surface: dark-mode ? #1F1F23 : #FFFFFF;
+    out property <color> surface-alt: dark-mode ? #2B2B31 : #ECEDF0;
+    out property <color> text: dark-mode ? #F2F2F2 : #1A1A1A;
+    out property <color> muted: dark-mode ? #A0A0A8 : #6B6B73;
+    out property <color> danger: #EF5350;
+    out property <color> success: #66BB6A;
+
+    out property <length> radius: 14px;
+    out property <length> page-padding: 16px;
+}

@@ -1,0 +1,95 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { RewardItem, TransactionItem } from "../models.slint";
+import { RewardRow, SectionTitle, TopBar, TransactionRow } from "../components.slint";
+
+export component PointsScreen inherits Rectangle {
+    in property <[TransactionItem]> transactions;
+    in property <[RewardItem]> rewards;
+    in property <int> total-points;
+    in property <int> earned-points;
+    in property <int> spent-points;
+    callback purchase-reward(int);
+
+    background: Theme.background;
+
+    VerticalLayout {
+        TopBar { title: "Puntos"; }
+
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Theme.page-padding;
+                spacing: 12px;
+
+                // Saldo
+                Rectangle {
+                    height: 130px;
+                    border-radius: 20px;
+                    background: Theme.surface;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Text { text: "⭐"; font-size: 26px; horizontal-alignment: center; }
+                        Text {
+                            text: root.total-points;
+                            font-size: 44px;
+                            font-weight: 800;
+                            color: Theme.accent;
+                            horizontal-alignment: center;
+                        }
+                        Text { text: "puntos disponibles"; font-size: 12px; color: Theme.muted; horizontal-alignment: center; }
+                    }
+                }
+
+                // Resumen
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 72px;
+                        border-radius: 14px;
+                        background: Theme.surface;
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: "+" + root.earned-points; font-size: 20px; font-weight: 700; color: Theme.success; horizontal-alignment: center; }
+                            Text { text: "Ganados"; font-size: 11px; color: Theme.muted; horizontal-alignment: center; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 72px;
+                        border-radius: 14px;
+                        background: Theme.surface;
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: "-" + root.spent-points; font-size: 20px; font-weight: 700; color: Theme.danger; horizontal-alignment: center; }
+                            Text { text: "Gastados"; font-size: 11px; color: Theme.muted; horizontal-alignment: center; }
+                        }
+                    }
+                }
+
+                SectionTitle { text: "Actividad reciente"; }
+                if root.transactions.length == 0: Text {
+                    text: "Todavía no hay movimientos. Completá un pomodoro para ganar puntos.";
+                    font-size: 12px;
+                    color: Theme.muted;
+                }
+                for item in root.transactions: TransactionRow { item: item; }
+
+                SectionTitle { text: "Recompensas"; }
+                if root.rewards.length == 0: Text {
+                    text: "No hay recompensas cargadas.";
+                    font-size: 12px;
+                    color: Theme.muted;
+                }
+                for reward in root.rewards: RewardRow {
+                    item: reward;
+                    purchase-clicked => { root.purchase-reward(reward.reward-id); }
+                }
+
+                Rectangle { height: 16px; }
+            }
+        }
+    }
+}

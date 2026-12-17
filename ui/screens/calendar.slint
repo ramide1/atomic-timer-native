@@ -1,0 +1,255 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { DayCell, ScheduledItem, ScheduleDraft, TaskItem } from "../models.slint";
+import {
+    EmptyState, LabeledInput, PrimaryButton, ScheduledRow, SecondaryButton, TopBar
+} from "../components.slint";
+
+export component CalendarScreen inherits Rectangle {
+    in property <[DayCell]> days;
+    in property <[ScheduledItem]> scheduled;
+    in property <string> month-label;
+    in property <string> date-label;
+
+    callback prev-month();
+    callback next-month();
+    callback today();
+    callback select-date(int);
+    callback open-schedule();
+
+    callback start-scheduled(int);
+    callback complete-scheduled(int);
+    callback skip-scheduled(int);
+    callback delete-scheduled(int);
+
+    background: Theme.background;
+
+    VerticalLayout {
+        TopBar {
+            title: "Calendario";
+            action-label: "+";
+            action-clicked => { root.open-schedule(); }
+        }
+
+        // Mes + grilla
+        Rectangle {
+            background: Theme.surface;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 6px;
+
+                HorizontalLayout {
+                    spacing: 4px;
+                    Rectangle {
+                        width: 32px; height: 32px; border-radius: 16px;
+                        Text { text: "‹"; font-size: 18px; color: Theme.text; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.prev-month(); } }
+                    }
+                    Text {
+                        text: root.month-label;
+                        font-size: 15px;
+                        font-weight: 700;
+                        color: Theme.text;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Rectangle {
+                        width: 32px; height: 32px; border-radius: 16px;
+                        Text { text: "›"; font-size: 18px; color: Theme.text; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.next-month(); } }
+                    }
+                    Rectangle {
+                        width: 44px; height: 32px; border-radius: 16px;
+                        background: Theme.surface-alt;
+                        Text { text: "Hoy"; font-size: 12px; font-weight: 600; color: Theme.text; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.today(); } }
+                    }
+                }
+
+                // Encabezado de días de la semana
+                HorizontalLayout {
+                    for name in ["L", "M", "X", "J", "V", "S", "D"]: Text {
+                        text: name;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: Theme.muted;
+                        horizontal-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+
+                // Grilla 7x6
+                GridLayout {
+                    for cell[index] in root.days: Rectangle {
+                        row: index / 7;
+                        col: Math.mod(index, 7);
+                        height: 34px;
+                        border-radius: 17px;
+                        background: cell.is-selected ? Theme.accent : (cell.is-today ? Theme.surface-alt : transparent);
+                        opacity: cell.in-month ? 1.0 : 0.35;
+
+                        Text {
+                            text: cell.day;
+                            font-size: 13px;
+                            color: cell.is-selected ? white : Theme.text;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        if cell.has-tasks: Rectangle {
+                            width: 5px;
+                            height: 5px;
+                            x: (parent.width - 5px) / 2;
+                            y: parent.height - 7px;
+                            border-radius: 3px;
+                            background: cell.is-selected ? white : Theme.accent;
+                        }
+                        TouchArea {
+                            clicked => { root.select-date(cell.epoch-day); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tareas del día seleccionado
+        HorizontalLayout {
+            padding-left: Theme.page-padding;
+            padding-right: Theme.page-padding;
+            padding-top: 10px;
+            padding-bottom: 6px;
+            Text {
+                text: root.date-label;
+                font-size: 14px;
+                font-weight: 700;
+                color: Theme.text;
+                horizontal-stretch: 1;
+            }
+        }
+
+        if root.scheduled.length == 0: EmptyState {
+            vertical-stretch: 1;
+            emoji: "🗓️";
+            title: "Día libre";
+            subtitle: "No hay tareas programadas. Usá + para agendar una.";
+        }
+
+        if root.scheduled.length > 0: ListView {
+            vertical-stretch: 1;
+            for item in root.scheduled: VerticalLayout {
+                padding-left: Theme.page-padding;
+                padding-right: Theme.page-padding;
+                padding-bottom: 8px;
+                ScheduledRow {
+                    item: item;
+                    start-clicked => { root.start-scheduled(item.item-id); }
+                    complete-clicked => { root.complete-scheduled(item.item-id); }
+                    skip-clicked => { root.skip-scheduled(item.item-id); }
+                    delete-clicked => { root.delete-scheduled(item.item-id); }
+                }
+            }
+        }
+    }
+}
+
+export component ScheduleDialog inherits Rectangle {
+    in property <[TaskItem]> available-tasks;
+    in property <ScheduleDraft> draft;
+    in property <int> selected-task-id;
+
+    callback close();
+    callback pick-task(int);
+    callback save(ScheduleDraft);
+
+    property <string> start-text: "09:00";
+    property <string> end-text: "10:00";
+
+    init => {
+        self.start-text = self.draft.start-time;
+        self.end-text = self.draft.end-time;
+    }
+
+    background: transparent;
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: black;
+        opacity: 0.45;
+    }
+
+    Rectangle {
+        width: Math.min(parent.width - 32px, 380px);
+        height: 440px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: 18px;
+        background: Theme.surface;
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+
+            Text { text: "Programar tarea"; font-size: 17px; font-weight: 700; color: Theme.text; }
+            Text { text: "Elegí una tarea y la franja horaria"; font-size: 12px; color: Theme.muted; }
+
+            ListView {
+                vertical-stretch: 1;
+                for task in root.available-tasks: Rectangle {
+                    height: 40px;
+                    border-radius: 10px;
+                    background: task.task-id == root.selected-task-id ? Theme.accent : Theme.surface-alt;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        Text {
+                            text: (task.emoji == "" ? "📋" : task.emoji) + "  " + task.name;
+                            font-size: 13px;
+                            color: task.task-id == root.selected-task-id ? white : Theme.text;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                    TouchArea {
+                        clicked => { root.pick-task(task.task-id); }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 10px;
+                LabeledInput {
+                    horizontal-stretch: 1;
+                    label: "Inicio (HH:MM)";
+                    value <=> root.start-text;
+                }
+                LabeledInput {
+                    horizontal-stretch: 1;
+                    label: "Fin (HH:MM)";
+                    value <=> root.end-text;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 10px;
+                SecondaryButton {
+                    horizontal-stretch: 1;
+                    label: "Cancelar";
+                    clicked => { root.close(); }
+                }
+                PrimaryButton {
+                    horizontal-stretch: 1;
+                    label: "Programar";
+                    enabled: root.selected-task-id > 0;
+                    clicked => {
+                        root.save({
+                            task-id: root.selected-task-id,
+                            start-time: root.start-text,
+                            end-time: root.end-text,
+                        });
+                    }
+                }
+            }
+        }
+    }
+}

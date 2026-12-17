@@ -13,7 +13,7 @@ crates/
 ├── core/       dominio, SQLite, motor pomodoro, puntos, análisis
 ├── app/        UI Slint compartida (desktop + Android)
 └── android/    glue JNI: alarmas, notificaciones, foreground service
-ui/             archivos .slint (a partir de la Fase 2)
+ui/             archivos .slint (pantallas y componentes)
 ```
 
 ## Build
@@ -21,6 +21,7 @@ ui/             archivos .slint (a partir de la Fase 2)
 ### v2 - Rust
 
 ```bash
+cargo run -p atomictimer-app   # app de escritorio
 cargo build
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings

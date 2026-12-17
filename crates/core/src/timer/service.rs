@@ -1,6 +1,7 @@
 //! Orquestación: motor del timer + persistencia + puntos, siempre transaccional.
 
 use rusqlite::Connection;
+use std::sync::Arc;
 
 use crate::db::Database;
 use crate::domain::PomodoroSession;
@@ -24,21 +25,21 @@ pub struct TimerUpdate {
 ///
 /// Cada operación persiste el estado y los puntos en una misma transacción, de
 /// modo que un cierre abrupto de la app nunca duplica ni pierde recompensas.
-pub struct TimerService<'a> {
-    db: &'a Database,
-    clock: &'a dyn Clock,
+pub struct TimerService {
+    db: Arc<Database>,
+    clock: Arc<dyn Clock>,
     scheduled_task_id: i64,
     started_at: i64,
     engine: TimerEngine,
 }
 
-impl<'a> TimerService<'a> {
+impl TimerService {
     /// Arranca una sesión nueva para una tarea programada.
     ///
     /// Si había otra sesión activa, se archiva antes en el historial.
     pub fn start(
-        db: &'a Database,
-        clock: &'a dyn Clock,
+        db: Arc<Database>,
+        clock: Arc<dyn Clock>,
         scheduled_task_id: i64,
         work_minutes: u32,
         break_minutes: u32,
@@ -48,7 +49,7 @@ impl<'a> TimerService<'a> {
         engine.start(now);
 
         let service = Self {
-            db,
+            db: Arc::clone(&db),
             clock,
             scheduled_task_id,
             started_at: now,
@@ -67,8 +68,8 @@ impl<'a> TimerService<'a> {
 
     /// Arranca usando la configuración de pomodoro de la tarea asociada.
     pub fn start_for_scheduled_task(
-        db: &'a Database,
-        clock: &'a dyn Clock,
+        db: Arc<Database>,
+        clock: Arc<dyn Clock>,
         scheduled_task_id: i64,
     ) -> CoreResult<Self> {
         let (work, rest) = db.with_conn(|conn| {
@@ -87,8 +88,8 @@ impl<'a> TimerService<'a> {
     /// Si el reloj avanzó mientras la app estaba cerrada, se aplica ese tiempo
     /// (y se acreditan los puntos si el bloque de trabajo terminó en el ínterin).
     pub fn restore(
-        db: &'a Database,
-        clock: &'a dyn Clock,
+        db: Arc<Database>,
+        clock: Arc<dyn Clock>,
     ) -> CoreResult<Option<(Self, TimerUpdate)>> {
         let Some(active) = db.with_conn(ActiveTimerRepository::load)? else {
             return Ok(None);
@@ -107,6 +108,14 @@ impl<'a> TimerService<'a> {
 
     pub fn tick(&mut self) -> CoreResult<TimerUpdate> {
         self.commit(TimerEngine::tick)
+    }
+
+    /// Arranca el contador si está detenido o pausado.
+    pub fn start_countdown(&mut self) -> CoreResult<TimerUpdate> {
+        self.commit(|engine, now| {
+            engine.start(now);
+            Vec::new()
+        })
     }
 
     pub fn pause(&mut self) -> CoreResult<TimerUpdate> {
@@ -188,7 +197,7 @@ impl<'a> TimerService<'a> {
         mutate: impl FnOnce(&mut TimerEngine, i64) -> Vec<TimerEvent>,
     ) -> CoreResult<TimerUpdate> {
         let now = self.clock.now_millis();
-        let db = self.db;
+        let db = Arc::clone(&self.db);
         let engine = &mut self.engine;
         let scheduled_task_id = self.scheduled_task_id;
         let started_at = self.started_at;
@@ -274,8 +283,8 @@ mod tests {
     const MINUTE: i64 = 60_000;
 
     struct Fixture {
-        db: Database,
-        clock: ManualClock,
+        db: Arc<Database>,
+        clock: Arc<ManualClock>,
         scheduled_task_id: i64,
     }
 
@@ -305,16 +314,20 @@ mod tests {
             })
             .expect("seed");
         Fixture {
-            db,
-            clock,
+            db: Arc::new(db),
+            clock: Arc::new(clock),
             scheduled_task_id,
         }
     }
 
     impl Fixture {
-        fn start(&self) -> TimerService<'_> {
-            TimerService::start_for_scheduled_task(&self.db, &self.clock, self.scheduled_task_id)
-                .expect("start")
+        fn start(&self) -> TimerService {
+            TimerService::start_for_scheduled_task(
+                self.db.clone(),
+                self.clock.clone(),
+                self.scheduled_task_id,
+            )
+            .expect("start")
         }
 
         fn balance(&self) -> i32 {
@@ -346,7 +359,7 @@ mod tests {
     #[test]
     fn start_fails_for_unknown_scheduled_task() {
         let f = fixture();
-        let result = TimerService::start_for_scheduled_task(&f.db, &f.clock, 999);
+        let result = TimerService::start_for_scheduled_task(f.db.clone(), f.clock.clone(), 999);
         assert!(matches!(result, Err(CoreError::NotFound { .. })));
     }
 
@@ -382,7 +395,7 @@ mod tests {
 
         f.clock.advance(26 * MINUTE);
         {
-            let (mut service, update) = TimerService::restore(&f.db, &f.clock)
+            let (mut service, update) = TimerService::restore(f.db.clone(), f.clock.clone())
                 .expect("restore")
                 .expect("active timer");
             assert!(matches!(
@@ -394,7 +407,7 @@ mod tests {
             service.tick().expect("tick");
         }
 
-        let (_, update) = TimerService::restore(&f.db, &f.clock)
+        let (_, update) = TimerService::restore(f.db.clone(), f.clock.clone())
             .expect("restore")
             .expect("active timer");
         assert!(update.events.is_empty());
@@ -405,7 +418,7 @@ mod tests {
     fn restore_returns_none_without_active_timer() {
         let f = fixture();
         assert!(
-            TimerService::restore(&f.db, &f.clock)
+            TimerService::restore(f.db.clone(), f.clock.clone())
                 .expect("restore")
                 .is_none()
         );
@@ -423,7 +436,7 @@ mod tests {
             assert_eq!(update.snapshot.remaining_ms, 20 * MINUTE);
         }
 
-        let (mut service, update) = TimerService::restore(&f.db, &f.clock)
+        let (mut service, update) = TimerService::restore(f.db.clone(), f.clock.clone())
             .expect("restore")
             .expect("active");
         assert_eq!(update.snapshot.state, TimerState::Paused);

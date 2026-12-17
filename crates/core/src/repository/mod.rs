@@ -5,6 +5,7 @@ pub mod points;
 pub mod pomodoro;
 pub mod reward;
 pub mod scheduled_task;
+pub mod settings;
 pub mod stats;
 pub mod task;
 
