@@ -1,0 +1,185 @@
+import { Theme } from "theme.slint";
+export { Theme }
+import {
+    DayCell, RewardItem, ScheduledItem, ScheduleDraft, TaskDraft, TaskItem, TimerView,
+    TransactionItem
+} from "models.slint";
+import { BottomNav } from "components.slint";
+import { CalendarScreen, ScheduleDialog } from "screens/calendar.slint";
+import { PointsScreen } from "screens/points.slint";
+import { SettingsScreen } from "screens/settings.slint";
+import { TaskFormScreen } from "screens/task-form.slint";
+import { TasksScreen } from "screens/tasks.slint";
+import { TimerScreen } from "screens/timer.slint";
+
+export component AppWindow inherits Window {
+    title: "Atomic Timer";
+    width: 420px;
+    height: 860px;
+    background: Theme.background;
+
+    // Navegación: 0 calendario, 1 tareas, 2 puntos, 3 ajustes, 4 timer, 5 formulario
+    in-out property <int> screen: 0;
+
+    in-out property <[TaskItem]> tasks;
+    in-out property <[ScheduledItem]> scheduled-tasks;
+    in-out property <[DayCell]> calendar-days;
+    in-out property <string> month-label: "";
+    in-out property <string> date-label: "";
+
+    in-out property <[TransactionItem]> transactions;
+    in-out property <[RewardItem]> rewards;
+    in-out property <int> total-points: 0;
+    in-out property <int> earned-points: 0;
+    in-out property <int> spent-points: 0;
+
+    in-out property <TaskDraft> draft;
+    in-out property <int> editing-task-id: 0;
+
+    in-out property <bool> show-schedule-dialog: false;
+    in-out property <[TaskItem]> available-tasks;
+    in-out property <ScheduleDraft> schedule-draft;
+    in-out property <int> selected-schedule-task: 0;
+
+    in-out property <TimerView> timer;
+    in-out property <bool> has-active-timer: false;
+
+    in-out property <string> toast: "";
+
+    callback navigate(int);
+    callback add-task();
+    callback edit-task(int);
+    callback delete-task(int);
+    callback save-task(TaskDraft);
+    callback cancel-task-form();
+    callback select-date(int);
+    callback prev-month();
+    callback next-month();
+    callback today();
+    callback open-schedule();
+    callback close-schedule();
+    callback pick-task(int);
+    callback save-schedule(ScheduleDraft);
+    callback start-scheduled(int);
+    callback complete-scheduled(int);
+    callback skip-scheduled(int);
+    callback delete-scheduled(int);
+    callback toggle-timer();
+    callback reset-timer();
+    callback start-break();
+    callback skip-break();
+    callback finish-timer();
+    callback back-from-timer();
+    callback purchase-reward(int);
+    callback set-theme(int);
+    callback set-accent(int);
+
+    VerticalLayout {
+        Rectangle {
+            vertical-stretch: 1;
+
+            if root.screen == 0: CalendarScreen {
+                vertical-stretch: 1;
+                days: root.calendar-days;
+                scheduled: root.scheduled-tasks;
+                month-label: root.month-label;
+                date-label: root.date-label;
+                prev-month => { root.prev-month(); }
+                next-month => { root.next-month(); }
+                today => { root.today(); }
+                select-date(date) => { root.select-date(date); }
+                open-schedule => { root.open-schedule(); }
+                start-scheduled(id) => { root.start-scheduled(id); }
+                complete-scheduled(id) => { root.complete-scheduled(id); }
+                skip-scheduled(id) => { root.skip-scheduled(id); }
+                delete-scheduled(id) => { root.delete-scheduled(id); }
+            }
+
+            if root.screen == 1: TasksScreen {
+                vertical-stretch: 1;
+                tasks: root.tasks;
+                add-task => { root.add-task(); }
+                edit-task(id) => { root.edit-task(id); }
+                delete-task(id) => { root.delete-task(id); }
+            }
+
+            if root.screen == 2: PointsScreen {
+                vertical-stretch: 1;
+                transactions: root.transactions;
+                rewards: root.rewards;
+                total-points: root.total-points;
+                earned-points: root.earned-points;
+                spent-points: root.spent-points;
+                purchase-reward(id) => { root.purchase-reward(id); }
+            }
+
+            if root.screen == 3: SettingsScreen {
+                vertical-stretch: 1;
+                set-theme(mode) => { root.set-theme(mode); }
+                set-accent(index) => { root.set-accent(index); }
+            }
+
+            if root.screen == 4: TimerScreen {
+                vertical-stretch: 1;
+                timer: root.timer;
+                has-active-timer: root.has-active-timer;
+                back => { root.back-from-timer(); }
+                toggle => { root.toggle-timer(); }
+                reset => { root.reset-timer(); }
+                start-break => { root.start-break(); }
+                skip-break => { root.skip-break(); }
+                finish => { root.finish-timer(); }
+            }
+
+            if root.screen == 5: TaskFormScreen {
+                vertical-stretch: 1;
+                is-editing: root.editing-task-id > 0;
+                draft: root.draft;
+                save(draft) => { root.save-task(draft); }
+                cancel => { root.cancel-task-form(); }
+                delete => {
+                    if root.editing-task-id > 0 {
+                        root.delete-task(root.editing-task-id);
+                    }
+                }
+            }
+        }
+
+        if root.screen <= 3: BottomNav {
+            current: root.screen;
+            navigate(index) => { root.navigate(index); }
+        }
+    }
+
+    // Diálogo para programar una tarea en el día seleccionado
+    if root.show-schedule-dialog: ScheduleDialog {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        available-tasks: root.available-tasks;
+        draft: root.schedule-draft;
+        selected-task-id: root.selected-schedule-task;
+        close => { root.close-schedule(); }
+        pick-task(id) => { root.pick-task(id); }
+        save(draft) => { root.save-schedule(draft); }
+    }
+
+    // Aviso flotante
+    if root.toast != "": Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - 130px;
+        width: 240px;
+        height: 40px;
+        border-radius: 20px;
+        background: black;
+        Text {
+            text: root.toast;
+            color: white;
+            font-size: 12px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

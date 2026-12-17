@@ -78,6 +78,15 @@ impl PointsRepository {
         )?)
     }
 
+    pub fn total_for_scheduled_task(conn: &Connection, scheduled_task_id: i64) -> CoreResult<i64> {
+        Ok(conn.query_row(
+            "SELECT COALESCE(SUM(amount), 0) FROM points_transactions \
+             WHERE related_scheduled_task_id = ?1",
+            [scheduled_task_id],
+            |row| row.get(0),
+        )?)
+    }
+
     pub fn earned_between(conn: &Connection, start: i64, end: i64) -> CoreResult<i64> {
         Ok(conn.query_row(
             "SELECT COALESCE(SUM(amount), 0) FROM points_transactions \

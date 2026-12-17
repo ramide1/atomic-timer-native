@@ -99,6 +99,13 @@ const MIGRATIONS: &[&str] = &[
         last_tick_at INTEGER
     );
     "#,
+    // v2: preferencias de la app (tema, acento, etc.).
+    r#"
+    CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    );
+    "#,
 ];
 
 /// Lleva el esquema a la última versión aplicando solo las migraciones pendientes.
