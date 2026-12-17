@@ -76,3 +76,6 @@ Thumbs.db
 **/exportSchemas/**
 **/schemas/**
 **/exportSchemas/**
+
+# Rust
+/target/

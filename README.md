@@ -1,42 +1,50 @@
-# Atomic Timer - Fase 1 completada
+# Atomic Timer
 
-## Estructura del proyecto
+App Android de gestión de tareas con temporizador Pomodoro, sistema de puntos y análisis de productividad.
+
+**Estado: migración en curso.** La v1 está escrita en Kotlin + Compose y se conserva como referencia (tag `kotlin-v1`). La v2 se está reescribiendo en Rust con UI Slint.
+
+## Estructura
+
 ```
-com.atomictimer/
-├── data/
-│   ├── local/          # Room DB, DAOs, Entities
-│   ├── model/          # (reservado para modelos de red)
-│   └── repository/     # Implementación repos
-├── di/                 # Módulos Hilt
-├── domain/
-│   ├── model/          # Modelos de negocio
-│   └── repository/     # (interfaces futuras)
-├── service/            # BootReceiver
-├── ui/
-│   ├── components/     # Componentes reutilizables
-│   ├── navigation/     # NavGraph
-│   ├── screens/
-│   │   ├── calendar/   # Vista calendario (placeholder)
-│   │   ├── task/       # Gestión de tareas (placeholder)
-│   │   ├── timer/      # Contador pomodoro (placeholder)
-│   │   ├── points/     # Sistema de puntos (placeholder)
-│   │   └── settings/   # Configuración (placeholder)
-│   └── theme/          # Temas, colores
-└── util/               # Helpers, extensiones
+app/            v1 Kotlin/Compose (referencia, se retira al alcanzar feature parity)
+android/        shell Android mínimo para la v2 (Activity, receivers, manifest)
+crates/
+├── core/       dominio, SQLite, motor pomodoro, puntos, análisis
+├── app/        UI Slint compartida (desktop + Android)
+└── android/    glue JNI: alarmas, notificaciones, foreground service
+ui/             archivos .slint (a partir de la Fase 2)
 ```
 
-## Para abrir en Android Studio
-1. Abrir Android Studio
-2. File > Open > Seleccionar la carpeta `atomic-timer-native`
-3. Esperar a que Gradle sincronice
-4. Run > Run 'app'
+## Build
 
-## Base de datos
-- 5 entidades: Task, ScheduledTask, PomodoroSession, PointsTransaction, Reward
-- 5 DAOs con queries completas
-- Repository pattern implementado
+### v2 - Rust
 
-## Siguiente paso: Fase 2
-- CRUD de tareas
-- Formulario crear/editar tarea
-- Programación de tareas en calendario
+```bash
+cargo build
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+```
+
+### v1 - Kotlin (referencia)
+
+Requiere JDK 21 y Android SDK 35:
+
+```bash
+./gradlew assembleDebug
+```
+
+Si `gradle.properties` apunta a un JDK de otra máquina, sobreescribilo:
+
+```bash
+./gradlew -Dorg.gradle.java.home=/ruta/a/jdk-21 assembleDebug
+```
+
+## Distribución
+
+Por ahora el APK se publica en GitHub Releases (el workflow `.github/workflows/build.yml` lo genera en cada push a `main`). La publicación en F-Droid está pospuesta.
+
+## Licencia
+
+GPLv3.
