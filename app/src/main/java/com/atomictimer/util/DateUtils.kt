@@ -6,17 +6,14 @@ import java.util.Date
 import java.util.Locale
 
 object DateUtils {
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-    private val dateTimeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    // SimpleDateFormat no es thread-safe y el locale puede cambiar en runtime
+    // (selector de idioma), así que se crea uno por llamada.
+    private fun format(pattern: String, timestamp: Long): String =
+        SimpleDateFormat(pattern, Locale.getDefault()).format(Date(timestamp))
 
-    fun formatDate(timestamp: Long): String {
-        return dateFormat.format(Date(timestamp))
-    }
+    fun formatDate(timestamp: Long): String = format("yyyy-MM-dd", timestamp)
 
-    fun formatDateTime(timestamp: Long): String {
-        return dateTimeFormat.format(Date(timestamp))
-    }
+    fun formatDateTime(timestamp: Long): String = format("yyyy-MM-dd HH:mm", timestamp)
 
     fun formatTime(hour: Int, minute: Int): String {
         return "%02d:%02d".format(hour, minute)

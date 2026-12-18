@@ -70,7 +70,11 @@ object TimerAlarms {
                 manager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
             }
         } catch (_: SecurityException) {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+            } else {
+                manager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+            }
         }
     }
 }

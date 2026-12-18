@@ -52,8 +52,14 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, AtomicTimerApp.REMINDER_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("Recordatorio: $taskName")
-            .setContentText("Te quedan $reminderCount recordatorios")
+            .setContentTitle(context.getString(R.string.notification_reminder_title, taskName))
+            .setContentText(
+                context.resources.getQuantityString(
+                    R.plurals.notification_reminders_left,
+                    reminderCount,
+                    reminderCount
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -77,8 +83,14 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, AtomicTimerApp.TASK_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Tarea completada: $taskName")
-            .setContentText("+$pointsEarned puntos")
+            .setContentTitle(context.getString(R.string.notification_task_completed, taskName))
+            .setContentText(
+                context.resources.getQuantityString(
+                    R.plurals.notification_points_earned,
+                    pointsEarned,
+                    pointsEarned
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -86,9 +98,5 @@ object NotificationHelper {
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(scheduledTaskId.toInt() + 20000, notification)
-    }
-
-    fun rescheduleAlarms(context: Context) {
-        // TODO: Re-programar alarmas pendientes después del reboot
     }
 }

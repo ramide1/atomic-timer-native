@@ -3,7 +3,9 @@ package com.atomictimer
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
+import androidx.annotation.RequiresApi
 import com.atomictimer.data.RustCore
 import dagger.hilt.android.HiltAndroidApp
 import java.io.File
@@ -26,32 +28,33 @@ class AtomicTimerApp : Application() {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun createNotificationChannels() {
         val taskChannel = NotificationChannel(
             TASK_CHANNEL_ID,
-            "Tareas",
+            getString(R.string.notification_channel_tasks),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notificaciones de inicio y seguimiento de tareas"
+            description = getString(R.string.notification_channel_tasks_desc)
         }
 
         val reminderChannel = NotificationChannel(
             REMINDER_CHANNEL_ID,
-            "Recordatorios",
+            getString(R.string.notification_channel_reminders),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Recordatorios de tareas pendientes"
+            description = getString(R.string.notification_channel_reminders_desc)
         }
 
         val pomodoroChannel = NotificationChannel(
             POMODORO_CHANNEL_ID,
-            "Pomodoro",
+            getString(R.string.notification_channel_pomodoro),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Estado del contador pomodoro"
+            description = getString(R.string.notification_channel_pomodoro_desc)
         }
 
-        val manager = getSystemService(NotificationManager::class.java)
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(taskChannel)
         manager.createNotificationChannel(reminderChannel)
         manager.createNotificationChannel(pomodoroChannel)

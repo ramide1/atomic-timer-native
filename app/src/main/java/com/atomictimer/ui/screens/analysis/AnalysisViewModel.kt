@@ -3,6 +3,7 @@ package com.atomictimer.ui.screens.analysis
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.atomictimer.R
 import com.atomictimer.data.CoreClient
 import com.atomictimer.data.ai.AiAnalyzer
 import com.atomictimer.util.AiConfig
@@ -10,10 +11,12 @@ import com.atomictimer.util.DateUtils
 import com.atomictimer.util.PreferencesManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
@@ -91,7 +94,7 @@ class AnalysisViewModel @Inject constructor(
         if (report == null) return
         if (state.aiConfig.apiKey.isBlank()) {
             _uiState.value = state.copy(
-                error = "Configurá la API key para usar el análisis con IA",
+                error = context.getString(R.string.analysis_api_key_required),
                 aiConfigExpanded = true
             )
             return
@@ -125,7 +128,9 @@ class AnalysisViewModel @Inject constructor(
                 val end = DateUtils.getEndOfDay(System.currentTimeMillis())
                 val offsetMinutes =
                     TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
-                CoreClient.analysisLocal(start, end, offsetMinutes)
+                withContext(Dispatchers.IO) {
+                    CoreClient.analysisLocal(start, end, offsetMinutes)
+                }
             }.onSuccess { json ->
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,

@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.atomictimer.R
@@ -386,7 +387,7 @@ fun DayHeader(date: Long, taskCount: Int) {
             )
         }
         Text(
-            text = stringResource(R.string.calendar_tasks_count, taskCount),
+            text = pluralStringResource(R.plurals.calendar_tasks_count, taskCount, taskCount),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
@@ -610,7 +611,7 @@ fun ScheduleTaskDialog(
                 val durationMinutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute)
                 if (durationMinutes > 0) {
                     Text(
-                        text = stringResource(R.string.calendar_duration, durationMinutes),
+                        text = pluralStringResource(R.plurals.calendar_duration, durationMinutes, durationMinutes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )

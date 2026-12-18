@@ -52,7 +52,6 @@ captures/
 # google-services.json
 
 # Signing files (for release builds)
-signing.properties
 keystore.properties
 
 # OS specific

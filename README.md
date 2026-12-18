@@ -48,8 +48,8 @@ La tarea `cargoNdkBuild` de Gradle compila las ABIs `arm64-v8a`,
 `armeabi-v7a`, `x86` y `x86_64`, y empaqueta `libatomictimer_android.so` en
 `app/src/main/jniLibs`. El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
-Si `gradle.properties` apunta a un JDK de otra máquina, sobreescribilo con
-`-Dorg.gradle.java.home=...` como en el ejemplo.
+Si tu JDK 21 no es el `JAVA_HOME` del sistema, pasalo con
+`-Dorg.gradle.java.home=$JAVA_HOME` como en el ejemplo.
 
 ### Firma de release
 

@@ -8,12 +8,14 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.atomictimer.AtomicTimerApp
 import com.atomictimer.MainActivity
+import com.atomictimer.R
 
 /** Muestra la notificación cuando termina el bloque de trabajo o descanso. */
 class TimerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prefs = context.getSharedPreferences("timer_alarms", Context.MODE_PRIVATE)
-        val title = prefs.getString("title", null) ?: "Pomodoro completado"
+        val title = prefs.getString("title", null)
+            ?: context.getString(R.string.alarm_pomodoro_done_title)
         val body = prefs.getString("body", "") ?: ""
         prefs.edit().clear().apply()
 

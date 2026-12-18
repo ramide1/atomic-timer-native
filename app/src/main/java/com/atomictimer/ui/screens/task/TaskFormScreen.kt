@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.atomictimer.R
@@ -127,7 +128,7 @@ fun TaskFormScreen(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = uiState.error != null,
-                supportingText = uiState.error?.let { { Text(it) } }
+                supportingText = uiState.error?.let { errorRes -> { Text(stringResource(errorRes)) } }
             )
 
             OutlinedTextField(
@@ -428,7 +429,7 @@ fun TaskFormScreen(
                         if (uiState.scheduleDurationMinutes > 0) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = stringResource(R.string.tasks_duration, uiState.scheduleDurationMinutes),
+                                text = pluralStringResource(R.plurals.tasks_duration, uiState.scheduleDurationMinutes, uiState.scheduleDurationMinutes),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )

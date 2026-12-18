@@ -2,6 +2,7 @@ package com.atomictimer.ui.screens.task
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.atomictimer.R
 import com.atomictimer.data.repository.ScheduledTaskRepository
 import com.atomictimer.data.repository.TaskRepository
 import com.atomictimer.domain.model.ScheduledTask
@@ -26,7 +27,7 @@ data class TaskFormUiState(
     val isEditing: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
-    val error: String? = null,
+    val error: Int? = null,
     val scheduleEnabled: Boolean = false,
     val scheduleDate: Long = System.currentTimeMillis(),
     val scheduleStartHour: Int = 9,
@@ -137,12 +138,12 @@ class TaskFormViewModel @Inject constructor(
     fun saveTask() {
         val state = _uiState.value
         if (state.name.isBlank()) {
-            _uiState.value = state.copy(error = "El nombre es obligatorio")
+            _uiState.value = state.copy(error = R.string.tasks_name_required)
             return
         }
 
         if (state.scheduleEnabled && state.scheduleDurationMinutes <= 0) {
-            _uiState.value = state.copy(error = "El horario de fin debe ser despues del inicio")
+            _uiState.value = state.copy(error = R.string.tasks_end_after_start_error)
             return
         }
 

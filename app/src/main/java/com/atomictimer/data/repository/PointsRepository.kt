@@ -3,7 +3,9 @@ package com.atomictimer.data.repository
 import com.atomictimer.data.CoreClient
 import com.atomictimer.data.CoreEvents
 import com.atomictimer.domain.model.PointsTransaction
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,7 +17,7 @@ class PointsRepository @Inject constructor() {
         CoreEvents.observe { CoreClient.listPointsTransactions() }
 
     suspend fun insertTransaction(transaction: PointsTransaction): Long {
-        val id = CoreClient.insertPointsTransaction(transaction)
+        val id = withContext(Dispatchers.IO) { CoreClient.insertPointsTransaction(transaction) }
         CoreEvents.notifyChanged()
         return id
     }

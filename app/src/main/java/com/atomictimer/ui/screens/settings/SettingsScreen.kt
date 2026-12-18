@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.atomictimer.BuildConfig
 import com.atomictimer.R
 import com.atomictimer.util.AccentColor
 import com.atomictimer.util.LocaleHelper
@@ -344,7 +345,7 @@ fun SettingsScreen() {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Atomic Timer v1.0",
+                text = "Atomic Timer v${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),

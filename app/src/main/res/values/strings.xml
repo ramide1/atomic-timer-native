@@ -12,7 +12,10 @@
     <string name="calendar_title">Calendario</string>
     <string name="calendar_no_tasks">No hay tareas programadas</string>
     <string name="calendar_schedule_task">Programar tarea</string>
-    <string name="calendar_tasks_count">%d tareas</string>
+    <plurals name="calendar_tasks_count">
+        <item quantity="one">%d tarea</item>
+        <item quantity="other">%d tareas</item>
+    </plurals>
     <string name="calendar_select_task">Seleccionar tarea</string>
     <string name="calendar_select_task_desc">Elige una tarea para programar</string>
     <string name="calendar_cancel">Cancelar</string>
@@ -20,7 +23,10 @@
     <string name="calendar_schedule_time">Horario de la tarea</string>
     <string name="calendar_start">Inicio:</string>
     <string name="calendar_end">Fin:</string>
-    <string name="calendar_duration">%d minutos</string>
+    <plurals name="calendar_duration">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
     <string name="calendar_estimated_points">Puntos estimados: %d</string>
     <string name="calendar_end_after_start">El horario de fin debe ser después del inicio</string>
     <string name="calendar_complete">Completar</string>
@@ -31,7 +37,7 @@
     <!-- Tasks -->
     <string name="tasks_title">Mis Tareas</string>
     <string name="tasks_add_desc">Agregar tarea</string>
-    <string name="tasks_loading">Cargando...</string>
+    <string name="tasks_loading">Cargando…</string>
     <string name="tasks_no_tasks">No hay tareas</string>
     <string name="tasks_no_tasks_desc">Toca + para crear tu primera tarea</string>
     <string name="tasks_minutes">%dmin</string>
@@ -55,13 +61,17 @@
     <string name="tasks_date">Fecha: %s</string>
     <string name="tasks_start_time">Inicio</string>
     <string name="tasks_end_time">Fin</string>
-    <string name="tasks_duration">%d minutos</string>
+    <plurals name="tasks_duration">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
     <string name="tasks_end_after_start">El fin debe ser después del inicio</string>
-    <string name="tasks_saving">Guardando...</string>
+    <string name="tasks_saving">Guardando…</string>
     <string name="tasks_create_schedule">Crear y Programar</string>
     <string name="tasks_save_changes">Guardar Cambios</string>
     <string name="tasks_create">Crear Tarea</string>
     <string name="tasks_name_required">El nombre es obligatorio</string>
+    <string name="tasks_end_after_start_error">El horario de fin debe ser después del inicio</string>
 
     <!-- Timer -->
     <string name="timer_title">Pomodoro</string>
@@ -100,8 +110,6 @@
     <string name="settings_light">Claro</string>
     <string name="settings_dark">Oscuro</string>
     <string name="settings_system_language">Idioma del sistema</string>
-    <string name="settings_english">Inglés</string>
-    <string name="settings_spanish">Español</string>
 
     <!-- Categories -->
     <string name="category_study">Estudio</string>
@@ -161,9 +169,32 @@
     <string name="analysis_ai_title">Análisis con IA</string>
     <string name="analysis_ai_desc">Enviá tu reporte a un modelo compatible con OpenAI. La API key se guarda solo en este dispositivo.</string>
     <string name="analysis_api_key">API key</string>
+    <string name="analysis_api_key_required">Configurá la API key para usar el análisis con IA</string>
     <string name="analysis_endpoint">Endpoint (base URL)</string>
     <string name="analysis_model">Modelo</string>
     <string name="analysis_configure">Configurar</string>
     <string name="analysis_hide">Ocultar</string>
     <string name="analysis_analyze">Analizar con IA</string>
+    <!-- Notificaciones y alarmas -->
+    <string name="timer_task_fallback">Tarea programada</string>
+    <string name="alarm_pomodoro_done_title">Pomodoro completado</string>
+    <string name="alarm_pomodoro_done_body">Buen trabajo: te toca un descanso.</string>
+    <string name="alarm_break_done_title">Descanso terminado</string>
+    <string name="alarm_break_done_body">A volver al trabajo.</string>
+    <string name="notification_reminder_title">Recordatorio: %1$s</string>
+    <string name="notification_task_completed">Tarea completada: %1$s</string>
+    <plurals name="notification_points_earned">
+        <item quantity="one">+%d punto</item>
+        <item quantity="other">+%d puntos</item>
+    </plurals>
+    <plurals name="notification_reminders_left">
+        <item quantity="one">Te queda %d recordatorio</item>
+        <item quantity="other">Te quedan %d recordatorios</item>
+    </plurals>
+    <string name="notification_channel_tasks">Tareas</string>
+    <string name="notification_channel_tasks_desc">Notificaciones de inicio y seguimiento de tareas</string>
+    <string name="notification_channel_reminders">Recordatorios</string>
+    <string name="notification_channel_reminders_desc">Recordatorios de tareas pendientes</string>
+    <string name="notification_channel_pomodoro">Pomodoro</string>
+    <string name="notification_channel_pomodoro_desc">Estado del contador pomodoro</string>
 </resources>

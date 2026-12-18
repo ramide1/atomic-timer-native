@@ -4,16 +4,19 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.atomictimer.R
 import com.atomictimer.data.CoreClient
 import com.atomictimer.data.CoreEvents
 import com.atomictimer.data.TimerSnapshot
 import com.atomictimer.data.TimerUpdate
 import com.atomictimer.data.repository.ScheduledTaskRepository
+import com.atomictimer.data.repository.TaskRepository
 import com.atomictimer.domain.model.ScheduledTask
 import com.atomictimer.util.SoundHelper
 import com.atomictimer.util.TimerAlarms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 enum class TimerState {
@@ -67,7 +71,8 @@ data class TimerUiState(
 class TimerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
-    private val scheduledTaskRepository: ScheduledTaskRepository
+    private val scheduledTaskRepository: ScheduledTaskRepository,
+    private val taskRepository: TaskRepository
 ) : ViewModel() {
 
     private val scheduledTaskId: Long = savedStateHandle.get<Long>("scheduledTaskId") ?: 0L
@@ -101,7 +106,8 @@ class TimerViewModel @Inject constructor(
 
             _uiState.value = _uiState.value.copy(
                 scheduledTask = scheduled,
-                taskName = "Tarea programada",
+                taskName = taskRepository.getTaskById(scheduled.taskId)?.name
+                    ?: context.getString(R.string.timer_task_fallback),
                 isLoading = false
             )
             applySnapshot(snapshot)
@@ -176,7 +182,8 @@ class TimerViewModel @Inject constructor(
             while (isActive) {
                 delay(1_000)
                 val update = try {
-                    CoreClient.timerTick()
+                    // El core persiste el estado en SQLite en cada tick: fuera del hilo principal.
+                    withContext(Dispatchers.Default) { CoreClient.timerTick() }
                 } catch (_: IllegalStateException) {
                     break
                 }
@@ -227,12 +234,12 @@ class TimerViewModel @Inject constructor(
     private fun scheduleAlarm(snapshot: TimerSnapshot) {
         if (!snapshot.isRunning) return
         val triggerAt = System.currentTimeMillis() + snapshot.remainingMs
-        val title = if (snapshot.isBreak) "Descanso terminado" else "Pomodoro completado"
-        val body = if (snapshot.isBreak) {
-            "A volver al trabajo."
-        } else {
-            "Buen trabajo: te toca un descanso."
-        }
+        val title = context.getString(
+            if (snapshot.isBreak) R.string.alarm_break_done_title else R.string.alarm_pomodoro_done_title
+        )
+        val body = context.getString(
+            if (snapshot.isBreak) R.string.alarm_break_done_body else R.string.alarm_pomodoro_done_body
+        )
         TimerAlarms.schedule(context, triggerAt, title, body)
     }
 
