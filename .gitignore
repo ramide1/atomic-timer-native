@@ -79,3 +79,8 @@ Thumbs.db
 
 # Rust
 /target/
+
+# Herramientas de IA (no versionar)
+.agents/
+AGENTS.md
+skills-lock.json
