@@ -3,11 +3,13 @@ package com.atomictimer.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -26,6 +28,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.atomictimer.R
+import com.atomictimer.ui.screens.analysis.AnalysisScreen
 import com.atomictimer.ui.screens.calendar.CalendarScreen
 import com.atomictimer.ui.screens.points.PointsScreen
 import com.atomictimer.ui.screens.settings.SettingsScreen
@@ -40,6 +43,7 @@ sealed class Screen(val route: String, val labelResId: Int, val icon: ImageVecto
         fun createRoute(scheduledTaskId: Long) = "timer/$scheduledTaskId"
     }
     data object Points : Screen("points", R.string.nav_points, Icons.Default.Star)
+    data object Analysis : Screen("analysis", R.string.nav_analysis, Icons.Default.Psychology)
     data object Settings : Screen("settings", R.string.nav_settings, Icons.Default.Settings)
 }
 
@@ -55,6 +59,7 @@ val bottomNavItems = listOf(
     Screen.Calendar,
     Screen.Tasks,
     Screen.Points,
+    Screen.Analysis,
     Screen.Settings
 )
 
@@ -75,7 +80,13 @@ fun AtomicTimerNavHost() {
                     bottomNavItems.forEach { screen ->
                         NavigationBarItem(
                             icon = { Icon(screen.icon, contentDescription = stringResource(screen.labelResId)) },
-                            label = { Text(stringResource(screen.labelResId)) },
+                            label = {
+                            Text(
+                                stringResource(screen.labelResId),
+                                maxLines = 1,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        },
                             selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
                             onClick = {
                                 navController.navigate(screen.route) {
@@ -145,6 +156,10 @@ fun AtomicTimerNavHost() {
 
             composable(Screen.Points.route) {
                 PointsScreen()
+            }
+
+            composable(Screen.Analysis.route) {
+                AnalysisScreen()
             }
 
             composable(Screen.Settings.route) {

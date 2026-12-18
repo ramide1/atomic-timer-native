@@ -144,4 +144,26 @@
 
     <!-- Misc -->
     <string name="back">Back</string>
+    <string name="nav_analysis">Analysis</string>
+    <string name="analysis_title">Analysis</string>
+    <string name="analysis_period_today">Today</string>
+    <string name="analysis_period_week">7 days</string>
+    <string name="analysis_period_month">30 days</string>
+    <string name="analysis_local_title">Local analysis</string>
+    <string name="analysis_completion">Completion</string>
+    <string name="analysis_pomodoros">Pomodoros</string>
+    <string name="analysis_work">Work</string>
+    <string name="analysis_points">Points</string>
+    <string name="analysis_streak">Streak (days)</string>
+    <string name="analysis_best_hour">Best hour</string>
+    <string name="analysis_recommendations">Recommendations</string>
+    <string name="analysis_no_data">No data for this period.</string>
+    <string name="analysis_ai_title">AI analysis</string>
+    <string name="analysis_ai_desc">Send your report to an OpenAI-compatible model. The API key stays on this device.</string>
+    <string name="analysis_api_key">API key</string>
+    <string name="analysis_endpoint">Endpoint (base URL)</string>
+    <string name="analysis_model">Model</string>
+    <string name="analysis_configure">Configure</string>
+    <string name="analysis_hide">Hide</string>
+    <string name="analysis_analyze">Analyze with AI</string>
 </resources>

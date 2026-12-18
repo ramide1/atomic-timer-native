@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 
 use atomictimer_core::db::Database;
 use atomictimer_core::domain::{
-    DailyStats, PointsTransaction, PomodoroSession, Reward, RewardCategory, ScheduledTask, Task,
+    PointsTransaction, PomodoroSession, Reward, RewardCategory, ScheduledTask, Task,
     TransactionType,
 };
 use atomictimer_core::points::PointsEngine;
@@ -394,8 +394,18 @@ impl Core {
                 let date = arg_i64(args, "date")?;
                 let day_start = arg_i64(args, "day_start")?;
                 let day_end = arg_i64(args, "day_end")?;
+                self.db
+                    .with_conn(|c| to_value(daily_stats(c, date, day_start, day_end)?))
+            }
+            "analysis.local" => {
+                let start = arg_i64(args, "start")?;
+                let end = arg_i64(args, "end")?;
+                let offset = arg_i32(args, "utc_offset_minutes")?;
+                let now = self.now(args);
                 self.db.with_conn(|c| {
-                    to_value(daily_stats(c, date, day_start, day_end)? as DailyStats)
+                    to_value(atomictimer_core::analytics::analyze(
+                        c, start, end, offset, now,
+                    )?)
                 })
             }
 

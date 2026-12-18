@@ -3,6 +3,7 @@
 //! Aquí viven los modelos, la persistencia (SQLite), el motor del pomodoro y el
 //! sistema de puntos. Debe poder compilarse y testearse en desktop.
 
+pub mod analytics;
 pub mod db;
 pub mod domain;
 pub mod error;

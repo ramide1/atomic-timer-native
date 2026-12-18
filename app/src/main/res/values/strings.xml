@@ -144,4 +144,26 @@
 
     <!-- Misc -->
     <string name="back">Volver</string>
+    <string name="nav_analysis">Análisis</string>
+    <string name="analysis_title">Análisis</string>
+    <string name="analysis_period_today">Hoy</string>
+    <string name="analysis_period_week">7 días</string>
+    <string name="analysis_period_month">30 días</string>
+    <string name="analysis_local_title">Análisis local</string>
+    <string name="analysis_completion">Cumplimiento</string>
+    <string name="analysis_pomodoros">Pomodoros</string>
+    <string name="analysis_work">Trabajo</string>
+    <string name="analysis_points">Puntos</string>
+    <string name="analysis_streak">Racha (días)</string>
+    <string name="analysis_best_hour">Mejor hora</string>
+    <string name="analysis_recommendations">Recomendaciones</string>
+    <string name="analysis_no_data">Sin datos para el período.</string>
+    <string name="analysis_ai_title">Análisis con IA</string>
+    <string name="analysis_ai_desc">Enviá tu reporte a un modelo compatible con OpenAI. La API key se guarda solo en este dispositivo.</string>
+    <string name="analysis_api_key">API key</string>
+    <string name="analysis_endpoint">Endpoint (base URL)</string>
+    <string name="analysis_model">Modelo</string>
+    <string name="analysis_configure">Configurar</string>
+    <string name="analysis_hide">Ocultar</string>
+    <string name="analysis_analyze">Analizar con IA</string>
 </resources>

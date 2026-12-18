@@ -27,10 +27,20 @@ enum class AccentColor(val hex: Long) {
     AMBER(0xFFFFC107)
 }
 
+/** Configuración del análisis con IA (endpoint compatible con OpenAI). */
+data class AiConfig(
+    val apiKey: String = "",
+    val endpoint: String = "https://api.openai.com/v1",
+    val model: String = "gpt-4o-mini"
+)
+
 object PreferencesManager {
     private val THEME_MODE_KEY = intPreferencesKey("theme_mode")
     private val ACCENT_COLOR_KEY = intPreferencesKey("accent_color")
     private val LANGUAGE_KEY = stringPreferencesKey("language")
+    private val AI_API_KEY = stringPreferencesKey("ai_api_key")
+    private val AI_ENDPOINT = stringPreferencesKey("ai_endpoint")
+    private val AI_MODEL = stringPreferencesKey("ai_model")
 
     fun getThemeMode(context: Context): Flow<ThemeMode> {
         return context.dataStore.data.map { preferences ->
@@ -67,6 +77,24 @@ object PreferencesManager {
     suspend fun setLanguage(context: Context, language: String) {
         context.dataStore.edit { preferences ->
             preferences[LANGUAGE_KEY] = language
+        }
+    }
+
+    fun getAiConfig(context: Context): Flow<AiConfig> {
+        return context.dataStore.data.map { preferences ->
+            AiConfig(
+                apiKey = preferences[AI_API_KEY] ?: "",
+                endpoint = preferences[AI_ENDPOINT] ?: "https://api.openai.com/v1",
+                model = preferences[AI_MODEL] ?: "gpt-4o-mini"
+            )
+        }
+    }
+
+    suspend fun setAiConfig(context: Context, config: AiConfig) {
+        context.dataStore.edit { preferences ->
+            preferences[AI_API_KEY] = config.apiKey
+            preferences[AI_ENDPOINT] = config.endpoint
+            preferences[AI_MODEL] = config.model
         }
     }
 }

@@ -135,6 +135,14 @@ object CoreClient {
 
     fun totalPoints(): Long = long("points.total")
 
+    // ── Análisis ────────────────────────────────────────────
+
+    fun analysisLocal(start: Long, end: Long, utcOffsetMinutes: Int): JSONObject =
+        obj(
+            "analysis.local",
+            args("start" to start, "end" to end, "utc_offset_minutes" to utcOffsetMinutes)
+        )!!
+
     // ── Timer ────────────────────────────────────────────────
 
     fun timerStartForScheduled(scheduledTaskId: Long): TimerSnapshot =
