@@ -1,5 +1,11 @@
-//! Glue de plataforma para Android: alarmas exactas, notificaciones,
-//! foreground service y boot receiver, llamados desde el shell Kotlin mínimo.
+//! Puente entre la app Android (Kotlin/Compose) y el core de Atomic Timer.
 //!
-//! El shell Kotlin (`android/`) solo carga esta librería y declara los
-//! componentes que exige el framework.
+//! La app llama a `RustCore.call(method, argsJson)`, que despacha al core y
+//! devuelve un sobre JSON. Todo el estado (SQLite, timer, puntos) vive en Rust.
+
+pub mod bridge;
+
+pub use bridge::Core;
+
+#[cfg(target_os = "android")]
+mod jni_entry;

@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+
 /// Estadísticas agregadas de un día.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq)]
 pub struct DailyStats {
     pub date: i64,
     pub total_scheduled: u32,

@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::error::{CoreError, CoreResult};
 
 /// Tarea agendada en un día y franja horaria concretos.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ScheduledTask {
     pub id: Option<i64>,
     pub task_id: i64,

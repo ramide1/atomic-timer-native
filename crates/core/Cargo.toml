@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
 
 [dev-dependencies]

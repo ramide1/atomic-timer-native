@@ -1,5 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 /// Categoría de una recompensa canjeable con puntos.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[serde(rename_all = "UPPERCASE")]
 pub enum RewardCategory {
     Time,
     Aesthetic,
@@ -49,7 +52,7 @@ impl RewardCategory {
 }
 
 /// Recompensa que el usuario puede desbloquear gastando puntos.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Reward {
     pub id: Option<i64>,
     pub name: String,

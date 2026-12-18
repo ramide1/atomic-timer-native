@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+
 /// Sesión de pomodoro: historial de trabajo y descanso acumulados.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct PomodoroSession {
     pub id: Option<i64>,
     pub scheduled_task_id: i64,

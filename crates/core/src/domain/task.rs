@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+
 /// Tarea configurable: plantilla a partir de la cual se programan sesiones.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Task {
     pub id: Option<i64>,
     pub name: String,

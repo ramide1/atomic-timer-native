@@ -1,108 +1,57 @@
 package com.atomictimer.data.repository
 
-import com.atomictimer.data.local.ScheduledTaskDao
-import com.atomictimer.data.local.ScheduledTaskEntity
+import com.atomictimer.data.CoreClient
+import com.atomictimer.data.CoreEvents
 import com.atomictimer.domain.model.ScheduledTask
+import com.atomictimer.util.DateUtils
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Tareas programadas en el calendario. */
 @Singleton
-class ScheduledTaskRepository @Inject constructor(
-    private val scheduledTaskDao: ScheduledTaskDao
-) {
-    fun getScheduledTasksByDate(date: Long): Flow<List<ScheduledTask>> {
-        return scheduledTaskDao.getScheduledTasksByDate(date).map { entities ->
-            entities.map { it.toDomain() }
+class ScheduledTaskRepository @Inject constructor() {
+
+    fun getScheduledTasksByDate(date: Long): Flow<List<ScheduledTask>> =
+        CoreEvents.observe { CoreClient.listScheduledByDate(DateUtils.getStartOfDay(date)) }
+
+    fun getScheduledTasksBetweenDates(startDate: Long, endDate: Long): Flow<List<ScheduledTask>> =
+        CoreEvents.observe {
+            CoreClient.listScheduledBetween(
+                DateUtils.getStartOfDay(startDate),
+                DateUtils.getEndOfDay(endDate)
+            )
         }
-    }
 
-    fun getScheduledTasksBetweenDates(startDate: Long, endDate: Long): Flow<List<ScheduledTask>> {
-        return scheduledTaskDao.getScheduledTasksBetweenDates(startDate, endDate).map { entities ->
-            entities.map { it.toDomain() }
-        }
-    }
-
-    fun getScheduledTasksByTaskId(taskId: Long): Flow<List<ScheduledTask>> {
-        return scheduledTaskDao.getScheduledTasksByTaskId(taskId).map { entities ->
-            entities.map { it.toDomain() }
-        }
-    }
-
-    suspend fun getScheduledTaskById(scheduledTaskId: Long): ScheduledTask? {
-        return scheduledTaskDao.getScheduledTaskById(scheduledTaskId)?.toDomain()
-    }
-
-    suspend fun getScheduledTaskAtTime(date: Long, hour: Int, minute: Int): ScheduledTask? {
-        return scheduledTaskDao.getScheduledTaskAtTime(date, hour, minute)?.toDomain()
-    }
+    suspend fun getScheduledTaskById(scheduledTaskId: Long): ScheduledTask? =
+        CoreClient.getScheduled(scheduledTaskId)
 
     suspend fun insertScheduledTask(scheduledTask: ScheduledTask): Long {
-        return scheduledTaskDao.insertScheduledTask(scheduledTask.toEntity())
-    }
-
-    suspend fun updateScheduledTask(scheduledTask: ScheduledTask) {
-        scheduledTaskDao.updateScheduledTask(scheduledTask.toEntity())
+        val normalized = scheduledTask.copy(
+            scheduledDate = DateUtils.getStartOfDay(scheduledTask.scheduledDate)
+        )
+        val id = CoreClient.insertScheduled(normalized)
+        CoreEvents.notifyChanged()
+        return id
     }
 
     suspend fun deleteScheduledTask(scheduledTask: ScheduledTask) {
-        scheduledTaskDao.deleteScheduledTask(scheduledTask.toEntity())
+        CoreClient.deleteScheduled(scheduledTask.id)
+        CoreEvents.notifyChanged()
     }
 
-    suspend fun completeScheduledTask(scheduledTaskId: Long, actualStartMs: Long, actualEndMs: Long, pointsEarned: Int) {
-        scheduledTaskDao.completeScheduledTask(scheduledTaskId, actualStartMs, actualEndMs, pointsEarned)
+    suspend fun completeScheduledTask(
+        scheduledTaskId: Long,
+        actualStartMs: Long,
+        actualEndMs: Long,
+        pointsEarned: Int
+    ) {
+        CoreClient.completeScheduled(scheduledTaskId, actualStartMs, actualEndMs, pointsEarned)
+        CoreEvents.notifyChanged()
     }
 
     suspend fun skipScheduledTask(scheduledTaskId: Long) {
-        scheduledTaskDao.skipScheduledTask(scheduledTaskId)
+        CoreClient.skipScheduled(scheduledTaskId)
+        CoreEvents.notifyChanged()
     }
-
-    fun getCompletedCountForDate(date: Long): Flow<Int> {
-        return scheduledTaskDao.getCompletedCountForDate(date)
-    }
-
-    fun getTotalCountForDate(date: Long): Flow<Int> {
-        return scheduledTaskDao.getTotalCountForDate(date)
-    }
-
-    fun getTotalPointsForDate(date: Long): Flow<Int?> {
-        return scheduledTaskDao.getTotalPointsForDate(date)
-    }
-
-    fun getTotalPointsBetweenDates(startDate: Long, endDate: Long): Flow<Int?> {
-        return scheduledTaskDao.getTotalPointsBetweenDates(startDate, endDate)
-    }
-
-    private fun ScheduledTaskEntity.toDomain() = ScheduledTask(
-        id = id,
-        taskId = taskId,
-        scheduledDate = scheduledDate,
-        startHour = startHour,
-        startMinute = startMinute,
-        endHour = endHour,
-        endMinute = endMinute,
-        isCompleted = isCompleted,
-        isSkipped = isSkipped,
-        actualStartMs = actualStartMs,
-        actualEndMs = actualEndMs,
-        pointsEarned = pointsEarned,
-        createdAt = createdAt
-    )
-
-    private fun ScheduledTask.toEntity() = ScheduledTaskEntity(
-        id = id,
-        taskId = taskId,
-        scheduledDate = scheduledDate,
-        startHour = startHour,
-        startMinute = startMinute,
-        endHour = endHour,
-        endMinute = endMinute,
-        isCompleted = isCompleted,
-        isSkipped = isSkipped,
-        actualStartMs = actualStartMs,
-        actualEndMs = actualEndMs,
-        pointsEarned = pointsEarned,
-        createdAt = createdAt
-    )
 }

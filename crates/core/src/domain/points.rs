@@ -1,5 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 /// Tipo de movimiento de puntos.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[serde(rename_all = "lowercase")]
 pub enum TransactionType {
     Earned,
     Spent,
@@ -32,7 +35,7 @@ impl TransactionType {
 }
 
 /// Movimiento del libro de puntos.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct PointsTransaction {
     pub id: Option<i64>,
     pub amount: i32,

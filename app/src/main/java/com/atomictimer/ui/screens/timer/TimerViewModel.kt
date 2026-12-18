@@ -4,14 +4,14 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.atomictimer.data.repository.PomodoroRepository
-import com.atomictimer.data.repository.PointsRepository
+import com.atomictimer.data.CoreClient
+import com.atomictimer.data.CoreEvents
+import com.atomictimer.data.TimerSnapshot
+import com.atomictimer.data.TimerUpdate
 import com.atomictimer.data.repository.ScheduledTaskRepository
-import com.atomictimer.domain.model.PointsTransaction
-import com.atomictimer.domain.model.PomodoroSession
 import com.atomictimer.domain.model.ScheduledTask
-import com.atomictimer.domain.model.TransactionType
 import com.atomictimer.util.SoundHelper
+import com.atomictimer.util.TimerAlarms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -57,13 +58,16 @@ data class TimerUiState(
         get() = "%02d:%02d".format(minutesRemaining, secondsRemaining)
 }
 
+/**
+ * Timer de la pantalla de pomodoro. La máquina de estados y la persistencia
+ * viven en el core Rust; acá solo se refleja el estado y se programan las
+ * alarmas del sistema.
+ */
 @HiltViewModel
 class TimerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
-    private val scheduledTaskRepository: ScheduledTaskRepository,
-    private val pomodoroRepository: PomodoroRepository,
-    private val pointsRepository: PointsRepository
+    private val scheduledTaskRepository: ScheduledTaskRepository
 ) : ViewModel() {
 
     private val scheduledTaskId: Long = savedStateHandle.get<Long>("scheduledTaskId") ?: 0L
@@ -71,8 +75,7 @@ class TimerViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TimerUiState())
     val uiState: StateFlow<TimerUiState> = _uiState.asStateFlow()
 
-    private var timerJob: Job? = null
-    private var pomodoroSession: PomodoroSession? = null
+    private var tickJob: Job? = null
 
     init {
         loadScheduledTask()
@@ -80,161 +83,169 @@ class TimerViewModel @Inject constructor(
 
     private fun loadScheduledTask() {
         viewModelScope.launch {
-            val scheduledTask = scheduledTaskRepository.getScheduledTaskById(scheduledTaskId)
-            if (scheduledTask != null) {
-                val task = scheduledTaskRepository.getScheduledTaskById(scheduledTaskId)
-                _uiState.value = _uiState.value.copy(
-                    scheduledTask = scheduledTask,
-                    taskName = "Tarea programada",
-                    workMinutes = scheduledTask.durationMinutes.coerceIn(5, 120),
-                    breakMinutes = 5,
-                    isLoading = false,
-                    timeRemainingMs = scheduledTask.durationMinutes * 60 * 1000L,
-                    totalTimeMs = scheduledTask.durationMinutes * 60 * 1000L
-                )
-            } else {
+            val scheduled = scheduledTaskRepository.getScheduledTaskById(scheduledTaskId)
+            if (scheduled == null) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
+                return@launch
+            }
+
+            val restored = CoreClient.timerRestore()
+            val snapshot = if (restored != null &&
+                CoreClient.timerScheduledTaskId() == scheduledTaskId
+            ) {
+                if (restored.pointsAwarded > 0) onPointsAwarded(restored.pointsAwarded)
+                restored.snapshot
+            } else {
+                CoreClient.timerStartForScheduled(scheduledTaskId)
+            }
+
+            _uiState.value = _uiState.value.copy(
+                scheduledTask = scheduled,
+                taskName = "Tarea programada",
+                isLoading = false
+            )
+            applySnapshot(snapshot)
+            if (snapshot.isRunning) {
+                startTicking()
+                scheduleAlarm(snapshot)
             }
         }
     }
 
     fun startTimer() {
-        if (_uiState.value.timerState == TimerState.IDLE || _uiState.value.timerState == TimerState.PAUSED) {
-            val state = _uiState.value
-            val totalMs = if (state.timerState == TimerState.IDLE) {
-                state.workMinutes * 60 * 1000L
-            } else {
-                state.timeRemainingMs
+        viewModelScope.launch {
+            val update = when (_uiState.value.timerState) {
+                TimerState.IDLE -> CoreClient.timerStartCountdown()
+                TimerState.PAUSED -> CoreClient.timerResume()
+                else -> return@launch
             }
-
-            _uiState.value = state.copy(
-                timerState = TimerState.WORKING,
-                totalTimeMs = totalMs
-            )
-
-            timerJob?.cancel()
-            timerJob = viewModelScope.launch {
-                while (_uiState.value.timeRemainingMs > 0 && _uiState.value.timerState == TimerState.WORKING) {
-                    delay(1000)
-                    val current = _uiState.value
-                    val newRemaining = current.timeRemainingMs - 1000
-
-                    if (newRemaining <= 0) {
-                        onWorkComplete()
-                    } else {
-                        _uiState.value = current.copy(timeRemainingMs = newRemaining)
-                    }
-                }
-            }
+            applyUpdate(update)
+            if (update.snapshot.isRunning) startTicking()
         }
     }
 
     fun pauseTimer() {
-        timerJob?.cancel()
-        _uiState.value = _uiState.value.copy(timerState = TimerState.PAUSED)
+        viewModelScope.launch {
+            val update = CoreClient.timerPause()
+            applyUpdate(update)
+            if (!update.snapshot.isRunning) stopTicking()
+        }
     }
 
     fun resetTimer() {
-        timerJob?.cancel()
-        val state = _uiState.value
-        _uiState.value = state.copy(
-            timerState = TimerState.IDLE,
-            timeRemainingMs = state.workMinutes * 60 * 1000L,
-            totalTimeMs = state.workMinutes * 60 * 1000L
-        )
-    }
-
-    private fun onWorkComplete() {
-        timerJob?.cancel()
-        SoundHelper.playNotificationSound(context)
-        val state = _uiState.value
-        val workMs = state.workMinutes * 60 * 1000L
-        val newCompletedPomodoros = state.completedPomodoros + 1
-        val newTotalWorkMs = state.totalWorkMs + workMs
-
-        _uiState.value = state.copy(
-            timerState = TimerState.COMPLETED,
-            completedPomodoros = newCompletedPomodoros,
-            totalWorkMs = newTotalWorkMs
-        )
-
         viewModelScope.launch {
-            val points = (state.workMinutes * 1.5).toInt()
-            pointsRepository.insertTransaction(
-                PointsTransaction(
-                    amount = points,
-                    type = TransactionType.EARNED,
-                    description = "Pomodoro completado"
-                )
-            )
-            _uiState.value = _uiState.value.copy(pointsEarned = points)
+            stopTicking()
+            applyUpdate(CoreClient.timerReset())
         }
     }
 
     fun startBreak() {
-        val state = _uiState.value
-        _uiState.value = state.copy(
-            timerState = TimerState.BREAK,
-            timeRemainingMs = state.breakMinutes * 60 * 1000L,
-            totalTimeMs = state.breakMinutes * 60 * 1000L
-        )
+        viewModelScope.launch {
+            val update = CoreClient.timerStartBreak()
+            applyUpdate(update)
+            if (update.snapshot.isRunning) startTicking()
+        }
+    }
 
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            while (_uiState.value.timeRemainingMs > 0 && _uiState.value.timerState == TimerState.BREAK) {
-                delay(1000)
-                val current = _uiState.value
-                val newRemaining = current.timeRemainingMs - 1000
+    fun skipBreak() {
+        viewModelScope.launch {
+            stopTicking()
+            applyUpdate(CoreClient.timerSkipBreak())
+        }
+    }
 
-                if (newRemaining <= 0) {
-                    onBreakComplete()
-                } else {
-                    _uiState.value = current.copy(timeRemainingMs = newRemaining)
-                }
+    fun updateWorkMinutes(minutes: Int) {
+        viewModelScope.launch {
+            if (CoreClient.timerSetWorkMinutes(minutes.coerceIn(5, 120))) {
+                CoreClient.timerSnapshot()?.let(::applySnapshot)
             }
         }
     }
 
-    private fun onBreakComplete() {
-        timerJob?.cancel()
-        SoundHelper.playNotificationSound(context)
-        val state = _uiState.value
-        _uiState.value = state.copy(
-            timerState = TimerState.IDLE,
-            timeRemainingMs = state.workMinutes * 60 * 1000L,
-            totalTimeMs = state.workMinutes * 60 * 1000L
-        )
-    }
-
-    fun skipBreak() {
-        timerJob?.cancel()
-        val state = _uiState.value
-        _uiState.value = state.copy(
-            timerState = TimerState.IDLE,
-            timeRemainingMs = state.workMinutes * 60 * 1000L,
-            totalTimeMs = state.workMinutes * 60 * 1000L
-        )
-    }
-
-    fun updateWorkMinutes(minutes: Int) {
-        if (_uiState.value.timerState == TimerState.IDLE) {
-            val newMinutes = minutes.coerceIn(5, 120)
-            _uiState.value = _uiState.value.copy(
-                workMinutes = newMinutes,
-                timeRemainingMs = newMinutes * 60 * 1000L,
-                totalTimeMs = newMinutes * 60 * 1000L
-            )
-        }
-    }
-
     fun updateBreakMinutes(minutes: Int) {
-        if (_uiState.value.timerState == TimerState.IDLE || _uiState.value.timerState == TimerState.COMPLETED) {
-            _uiState.value = _uiState.value.copy(breakMinutes = minutes.coerceIn(1, 30))
+        viewModelScope.launch {
+            if (CoreClient.timerSetBreakMinutes(minutes.coerceIn(1, 30))) {
+                CoreClient.timerSnapshot()?.let(::applySnapshot)
+            }
         }
+    }
+
+    private fun startTicking() {
+        if (tickJob?.isActive == true) return
+        tickJob = viewModelScope.launch {
+            while (isActive) {
+                delay(1_000)
+                val update = try {
+                    CoreClient.timerTick()
+                } catch (_: IllegalStateException) {
+                    break
+                }
+                applyUpdate(update)
+                if (!update.snapshot.isRunning) break
+            }
+        }
+    }
+
+    private fun stopTicking() {
+        tickJob?.cancel()
+        tickJob = null
+    }
+
+    private fun applyUpdate(update: TimerUpdate) {
+        if (update.pointsAwarded > 0) onPointsAwarded(update.pointsAwarded)
+        applySnapshot(update.snapshot)
+        when {
+            update.snapshot.isRunning -> scheduleAlarm(update.snapshot)
+            // Al terminar el trabajo se deja viva la alarma: es la que avisa
+            // aunque la app esté en segundo plano.
+            update.snapshot.state == "completed" && !update.snapshot.isBreak -> Unit
+            else -> TimerAlarms.cancel(context)
+        }
+    }
+
+    private fun applySnapshot(snapshot: TimerSnapshot) {
+        _uiState.value = _uiState.value.copy(
+            workMinutes = snapshot.workMinutes,
+            breakMinutes = snapshot.breakMinutes,
+            timeRemainingMs = snapshot.remainingMs,
+            totalTimeMs = snapshot.totalMs,
+            completedPomodoros = snapshot.completedPomodoros,
+            totalWorkMs = snapshot.totalWorkMs,
+            timerState = snapshot.toTimerState(),
+            isCompleted = snapshot.state == "completed"
+        )
+    }
+
+    private fun onPointsAwarded(points: Int) {
+        SoundHelper.playNotificationSound(context)
+        CoreEvents.notifyChanged()
+        _uiState.value = _uiState.value.copy(
+            pointsEarned = _uiState.value.pointsEarned + points
+        )
+    }
+
+    private fun scheduleAlarm(snapshot: TimerSnapshot) {
+        if (!snapshot.isRunning) return
+        val triggerAt = System.currentTimeMillis() + snapshot.remainingMs
+        val title = if (snapshot.isBreak) "Descanso terminado" else "Pomodoro completado"
+        val body = if (snapshot.isBreak) {
+            "A volver al trabajo."
+        } else {
+            "Buen trabajo: te toca un descanso."
+        }
+        TimerAlarms.schedule(context, triggerAt, title, body)
+    }
+
+    private fun TimerSnapshot.toTimerState(): TimerState = when {
+        state == "running" && isBreak -> TimerState.BREAK
+        state == "running" -> TimerState.WORKING
+        state == "paused" -> TimerState.PAUSED
+        state == "completed" -> TimerState.COMPLETED
+        else -> TimerState.IDLE
     }
 
     override fun onCleared() {
         super.onCleared()
-        timerJob?.cancel()
+        stopTicking()
     }
 }

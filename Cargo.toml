@@ -1,14 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/app", "crates/android"]
+members = ["crates/core", "crates/android"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/ramide1/atomic-timer-native"
-
-[workspace.dependencies]
 
 [profile.release]
 lto = "thin"

@@ -84,3 +84,12 @@ Thumbs.db
 .agents/
 AGENTS.md
 skills-lock.json
+
+# Android (v2)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+
+# Librerías nativas compiladas (las genera cargoNdkBuild)
+app/src/main/jniLibs/

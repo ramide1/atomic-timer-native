@@ -3,14 +3,27 @@ package com.atomictimer
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.Build
+import com.atomictimer.data.RustCore
 import dagger.hilt.android.HiltAndroidApp
+import java.io.File
 
 @HiltAndroidApp
 class AtomicTimerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannels()
+
+        // El core Rust es dueño de la base, el timer y los puntos.
+        val dbPath = File(filesDir, "atomic-timer.db").absolutePath
+        check(RustCore.initialize(dbPath)) {
+            "No se pudo inicializar el core de Atomic Timer"
+        }
+
+        // Los canales existen desde Android 8.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            createNotificationChannels()
+        }
     }
 
     private fun createNotificationChannels() {

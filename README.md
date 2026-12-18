@@ -2,49 +2,59 @@
 
 App Android de gestión de tareas con temporizador Pomodoro, sistema de puntos y análisis de productividad.
 
-**Estado: migración en curso.** La v1 está escrita en Kotlin + Compose y se conserva como referencia (tag `kotlin-v1`). La v2 se está reescribiendo en Rust con UI Slint.
+**Arquitectura híbrida:** UI en Kotlin/Compose y core en Rust (SQLite, motor del pomodoro y puntos) expuesto por JNI.
 
 ## Estructura
 
 ```
-app/            v1 Kotlin/Compose (referencia, se retira al alcanzar feature parity)
-android/        shell Android mínimo para la v2 (Activity, receivers, manifest)
+app/            app Android: UI Compose, ViewModels y alarmas del sistema
 crates/
-├── core/       dominio, SQLite, motor pomodoro, puntos, análisis
-├── app/        UI Slint compartida (desktop + Android)
-└── android/    glue JNI: alarmas, notificaciones, foreground service
-ui/             archivos .slint (pantallas y componentes)
+├── core/       dominio, SQLite, motor pomodoro, puntos y estadísticas
+└── android/    puente JNI: RustCore.call(method, argsJson) + dispatcher
 ```
+
+- Toda la lógica y la persistencia viven en `crates/core`.
+- `crates/android` expone una única entrada JNI (`call`) con un dispatcher
+  testeable en desktop (`Core::dispatch`).
+- `app/` solo dibuja, pide permisos y programa alarmas.
 
 ## Build
 
-### v2 - Rust
+### Rust (core + puente)
 
 ```bash
-cargo run -p atomictimer-app   # app de escritorio
-cargo build
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-### v1 - Kotlin (referencia)
+### Android
 
-Requiere JDK 21 y Android SDK 35:
-
-```bash
-./gradlew assembleDebug
-```
-
-Si `gradle.properties` apunta a un JDK de otra máquina, sobreescribilo:
+Requiere JDK 21, Android SDK 35, NDK 29 y `cargo-ndk`.
+`minSdk` es 21: funciona en Android 5+ (incluye TV boxes viejos con Android 7).
 
 ```bash
-./gradlew -Dorg.gradle.java.home=/ruta/a/jdk-21 assembleDebug
+export ANDROID_HOME=/ruta/al/sdk
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865
+export JAVA_HOME=/ruta/a/jdk-21
+
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+cargo install cargo-ndk
+
+./gradlew -Dorg.gradle.java.home=$JAVA_HOME assembleDebug
 ```
+
+La tarea `cargoNdkBuild` de Gradle compila las ABIs `arm64-v8a`,
+`armeabi-v7a`, `x86` y `x86_64`, y empaqueta `libatomictimer_android.so` en
+`app/src/main/jniLibs`. El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+Si `gradle.properties` apunta a un JDK de otra máquina, sobreescribilo con
+`-Dorg.gradle.java.home=...` como en el ejemplo.
 
 ## Distribución
 
-Por ahora el APK se publica en GitHub Releases (el workflow `.github/workflows/build.yml` lo genera en cada push a `main`). La publicación en F-Droid está pospuesta.
+El APK se publica en GitHub Releases (workflow `.github/workflows/build.yml`).
+La publicación en F-Droid está pospuesta.
 
 ## Licencia
 

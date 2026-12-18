@@ -172,6 +172,7 @@ fun CalendarScreen(
                     items(uiState.selectedDateTasks) { scheduledTask ->
                         ScheduledTaskItem(
                             scheduledTask = scheduledTask,
+                            onStart = { onTaskClick(scheduledTask.id) },
                             onComplete = { viewModel.completeScheduledTask(scheduledTask) },
                             onDelete = { viewModel.deleteScheduledTask(scheduledTask) },
                             onSkip = { viewModel.skipScheduledTask(scheduledTask) }
@@ -395,6 +396,7 @@ fun DayHeader(date: Long, taskCount: Int) {
 @Composable
 fun ScheduledTaskItem(
     scheduledTask: ScheduledTask,
+    onStart: () -> Unit,
     onComplete: () -> Unit,
     onDelete: () -> Unit,
     onSkip: () -> Unit
@@ -415,7 +417,11 @@ fun ScheduledTaskItem(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onStart() }
+            ) {
                 Text(
                     text = scheduledTask.startTimeString + " - " + scheduledTask.endTimeString,
                     style = MaterialTheme.typography.titleMedium,

@@ -75,9 +75,6 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
     // Room
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.51.1")
@@ -106,4 +103,25 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+}
+
+// Compila el core Rust y deja las .so en jniLibs antes de empaquetar el APK.
+// Requiere ANDROID_NDK_HOME, JDK y cargo-ndk en el PATH.
+tasks.register<Exec>("cargoNdkBuild") {
+    workingDir = rootProject.projectDir
+    commandLine(
+        "cargo", "ndk",
+        "--platform", "21",
+        "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
+        "-t", "x86",
+        "-t", "x86_64",
+        "-o", "app/src/main/jniLibs",
+        "build", "--release",
+        "-p", "atomictimer-android",
+    )
+}
+
+tasks.named("preBuild") {
+    dependsOn("cargoNdkBuild")
 }

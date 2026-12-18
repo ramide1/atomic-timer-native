@@ -9,7 +9,7 @@ use crate::repository::points::PointsRepository;
 use crate::repository::reward::RewardRepository;
 
 /// Resultado de canjear una recompensa.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Purchase {
     pub transaction_id: i64,
     pub reward: Reward,
