@@ -53,6 +53,7 @@ captures/
 
 # Signing files (for release builds)
 signing.properties
+keystore.properties
 
 # OS specific
 .DS_Store

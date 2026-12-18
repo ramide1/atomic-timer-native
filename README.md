@@ -51,6 +51,39 @@ La tarea `cargoNdkBuild` de Gradle compila las ABIs `arm64-v8a`,
 Si `gradle.properties` apunta a un JDK de otra máquina, sobreescribilo con
 `-Dorg.gradle.java.home=...` como en el ejemplo.
 
+### Firma de release
+
+`assembleRelease` usa la firma de debug si no hay configuración. Para firmar
+el APK de release, generá un keystore y creá `keystore.properties` en la raíz
+(ambos ignorados por git):
+
+```bash
+keytool -genkeypair -v -keystore release.keystore -alias atomictimer \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+```properties
+storeFile=release.keystore
+storePassword=...
+keyAlias=atomictimer
+keyPassword=...
+```
+
+```bash
+./gradlew -Dorg.gradle.java.home=$JAVA_HOME assembleRelease
+```
+
+### Tests de instrumentación
+
+Con un emulador o dispositivo conectado:
+
+```bash
+./gradlew -Dorg.gradle.java.home=$JAVA_HOME connectedDebugAndroidTest
+```
+
+Los tests usan los string resources, así que no dependen del idioma del
+dispositivo.
+
 ## Distribución
 
 El APK se publica en GitHub Releases (workflow `.github/workflows/build.yml`).
