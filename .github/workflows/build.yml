@@ -19,7 +19,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up JDK 21
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v5
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -38,15 +38,23 @@ jobs:
     - name: Install cargo-ndk
       run: cargo install cargo-ndk --locked
 
-    - name: Install Android NDK
-      run: yes | sdkmanager --sdk_root="$ANDROID_HOME" "ndk;29.0.14206865"
+    # La imagen del runner ya trae el NDK 29; si faltara, se instala con el
+    # sdkmanager (que no está en el PATH, se busca por ruta completa).
+    - name: Configure Android NDK
+      run: |
+        NDK_VERSION=29.0.14206865
+        NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+        if [ ! -d "$NDK_DIR" ]; then
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
+          [ -n "$SDKMANAGER" ] || { echo "sdkmanager no encontrado"; exit 1; }
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "ndk;$NDK_VERSION"
+        fi
+        echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build Debug APK
-      env:
-        ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
       run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
 
     - name: Upload APK artifact
